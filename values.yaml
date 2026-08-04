@@ -1,0 +1,46 @@
+images:
+  details:
+    repository: paschalistsilias272/bookinfo-details
+    tag: latest
+    pullPolicy: IfNotPresent
+  reviews:
+    repository: paschalistsilias272/bookinfo-reviews
+    tag: latest
+    pullPolicy: IfNotPresent
+  ratings:
+    repository: paschalistsilias272/bookinfo-ratings
+    tag: latest
+    pullPolicy: IfNotPresent
+  ratingsV2:
+    repository: paschalistsilias272/bookinfo-ratings-v2
+    tag: latest
+    pullPolicy: IfNotPresent
+  productpage:
+    repository: docker.io/istio/examples-bookinfo-productpage-v1
+    tag: "1.20.3"
+    pullPolicy: IfNotPresent
+  mongodb:
+    repository: docker.io/istio/examples-bookinfo-mongodb
+    tag: "1.20.3"
+    pullPolicy: IfNotPresent
+  mysqldb:
+    repository: docker.io/istio/examples-bookinfo-mysqldb
+    tag: "1.20.3"
+    pullPolicy: IfNotPresent
+
+mysql:
+  rootPassword: password
+
+details:
+  enableExternalBookService: true
+
+loadgen:
+  enabled: true
+  image:
+    repository: grafana/k6
+    tag: latest
+    pullPolicy: IfNotPresent
+  rate: 5
+  duration: "24h"
+  preAllocatedVUs: 10
+  maxVUs: 20

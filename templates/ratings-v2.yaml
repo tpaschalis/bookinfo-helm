@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ratings-v2
+  labels:
+    app: ratings-v2
+    service: ratings
+    {{- include "bookinfo.labels" . | nindent 4 }}
+spec:
+  ports:
+    - port: 9080
+      name: http
+  selector:
+    app: ratings-v2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ratings-v2
+  labels:
+    app: ratings-v2
+    version: v1
+    {{- include "bookinfo.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ratings-v2
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: ratings-v2
+        version: v2
+    spec:
+      containers:
+        - name: ratings-v2
+          image: "{{ .Values.images.ratingsV2.repository }}:{{ .Values.images.ratingsV2.tag }}"
+          imagePullPolicy: {{ .Values.images.ratingsV2.pullPolicy }}
+          env:
+            - name: SERVICE_VERSION
+              value: "v2"
+            - name: MONGO_DB_URL
+              value: mongodb://mongodb:27017/test
+          ports:
+            - containerPort: 9080

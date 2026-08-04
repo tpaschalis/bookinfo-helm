@@ -1,0 +1,17 @@
+images:
+  details:
+    repository: details
+    tag: local
+    pullPolicy: Never
+  reviews:
+    repository: reviews
+    tag: local
+    pullPolicy: Never
+  ratings:
+    repository: ratings
+    tag: local
+    pullPolicy: Never
+  ratingsV2:
+    repository: ratings-v2
+    tag: local
+    pullPolicy: Never

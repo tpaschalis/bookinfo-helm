@@ -1,0 +1,60 @@
+{{- if .Values.loadgen.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loadgen-script
+  labels:
+    app: loadgen
+    {{- include "bookinfo.labels" . | nindent 4 }}
+data:
+  traffic.js: |
+    import http from "k6/http";
+
+    export const options = {
+      scenarios: {
+        constant_load: {
+          executor: "constant-arrival-rate",
+          rate: {{ .Values.loadgen.rate }},
+          timeUnit: "1s",
+          duration: {{ .Values.loadgen.duration | quote }},
+          preAllocatedVUs: {{ .Values.loadgen.preAllocatedVUs }},
+          maxVUs: {{ .Values.loadgen.maxVUs }},
+        },
+      },
+    };
+
+    export default function () {
+      http.get("http://productpage:9080/productpage");
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  labels:
+    app: loadgen
+    {{- include "bookinfo.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgen
+  template:
+    metadata:
+      labels:
+        app: loadgen
+    spec:
+      containers:
+        - name: k6
+          image: "{{ .Values.loadgen.image.repository }}:{{ .Values.loadgen.image.tag }}"
+          imagePullPolicy: {{ .Values.loadgen.image.pullPolicy }}
+          command: ["k6", "run", "/scripts/traffic.js"]
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: scripts
+          configMap:
+            name: loadgen-script
+{{- end }}
